@@ -1,58 +1,130 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FoodTrack Live
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Real-time food order tracking with Laravel Reverb**
 
-## About Laravel
+A backend mini project for the Backend seminar at Erbil Polytechnic University.
+Supervisor: Hezha.
+Team: Arivan Ismail, Baxan Abdulhamid, Bahra Hidayat.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+When the restaurant changes an order status, the customer sees it at once, with no refresh and no polling.
+Laravel sends the event to **Reverb** (a WebSocket server), and Reverb pushes it to the connected clients.
+The clients are small Node.js console scripts that use **Laravel Echo**, so there is no HTML page.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```
+Kitchen  --HTTP-->  Laravel API  --event-->  Reverb (ws://localhost:8096)  --WebSocket-->  Customer / Drivers
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## What it shows
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Channel | Type | Who can listen | Event |
+|---|---|---|---|
+| `orders.{id}` | Private | Only the customer who owns the order | `OrderStatusUpdated` |
+| `menu` | Public | Everyone | `MenuItemSoldOut` |
+| `drivers` | Presence | Drivers and the restaurant | Who is online (here, joining, leaving) |
 
-## Code of Conduct
+Order statuses: `placed` → `cooking` → `on_the_way` → `delivered`
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## Requirements
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- PHP 8.3 or newer, Composer
+- Node.js 20.12 or newer, npm
+- SQLite (built into PHP, nothing to install)
 
-## License
+Ports: Laravel uses **8000**, Reverb uses **8096**.
+Port 8080 (the Reverb default) is not used because Oracle uses it on our machine.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+## Installation
+
+```bash
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+php artisan install:broadcasting --reverb   # only if REVERB_* keys are missing in .env
+php artisan migrate:fresh --seed
+```
+
+Make sure `.env` has:
+
+```
+BROADCAST_CONNECTION=reverb
+REVERB_HOST="localhost"
+REVERB_PORT=8096
+REVERB_SERVER_PORT=8096
+REVERB_SCHEME=http
+```
+
+### How the project was built
+
+```bash
+composer create-project laravel/laravel foodtrack-live
+php artisan install:api                       # Sanctum: tokens for the console clients
+php artisan install:broadcasting --reverb     # Reverb + routes/channels.php
+npm install --save-dev laravel-echo pusher-js # Echo for the Node console clients
+```
+
+---
+
+## Running the demo
+
+Terminal 1 starts Laravel and Reverb together:
+
+```bash
+npm run demo:reset
+npm start
+```
+
+Then open one terminal for each client:
+
+| Terminal | Command | Shows |
+|---|---|---|
+| 2 | `npm run aram` | Aram's order updates (private) and sold-out alerts (public) |
+| 3 | `npm run sara:spy` | Sara tries to listen to Aram's order and is refused |
+| 4 | `npm run karwan` | Who is online in the drivers channel (presence) |
+
+Live steps (terminal 5):
+
+| Step | Command | What the audience sees |
+|---|---|---|
+| 1 | `npm run dilan` | Karwan's terminal: `➕ Dilan is online` |
+| 2 | `npm run kitchen:cooking` | Aram's terminal: `📦 Order #1 (Kebab) is now: cooking` |
+| 3 | `npm run kitchen:on-the-way` | Aram's terminal: `on_the_way` |
+| 4 | `npm run kitchen:sold-out` | Aram's **and** Sara's terminals: `📢 Pizza is sold out` |
+| 5 | `npm run kitchen:delivered` | Aram's terminal: `delivered` |
+| 6 | `Ctrl + C` in Dilan's terminal | Karwan's terminal: `➖ Dilan went offline` |
+
+Sara never sees Aram's order updates. The private channel protects them.
+
+Demo accounts (password: `password`): `kitchen`, `aram`, `sara`, `karwan`, `dilan` (all `@foodtrack.test`).
+
+---
+
+## API
+
+| Method | URL | Who | What |
+|---|---|---|---|
+| POST | `/api/login` | Anyone | Returns a Sanctum token |
+| GET | `/api/menu` | Anyone | The menu |
+| GET | `/api/orders` | Logged in | Your own orders |
+| PATCH | `/api/orders/{order}/status` | Restaurant | Change status, broadcasts `OrderStatusUpdated` |
+| PATCH | `/api/menu/{menuItem}/sold-out` | Restaurant | Sold out, broadcasts `MenuItemSoldOut` |
+| POST | `/api/broadcasting/auth` | Logged in | Echo calls it to join private and presence channels |
+
+---
+
+## The important files
+
+| File | What it does |
+|---|---|
+| `app/Events/OrderStatusUpdated.php` | Event sent on the private channel |
+| `app/Events/MenuItemSoldOut.php` | Event sent on the public channel |
+| `routes/channels.php` | Who is allowed to listen to which channel |
+| `app/Http/Controllers/OrderController.php` | Changes the status and dispatches the event |
+| `bootstrap/app.php` | Broadcasting auth with Sanctum tokens |
+| `console/echo.js` | Connects the Node clients to Reverb with Echo |
