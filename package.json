@@ -4,18 +4,7 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite",
-        "start": "concurrently -n laravel,reverb -c blue,magenta \"php artisan serve --port=8000\" \"php artisan reverb:start --debug\"",
-        "demo:reset": "php artisan migrate:fresh --seed",
-        "aram": "node console/customer.js aram",
-        "sara": "node console/customer.js sara",
-        "sara:spy": "node console/customer.js sara 1",
-        "karwan": "node console/drivers.js karwan",
-        "dilan": "node console/drivers.js dilan",
-        "kitchen:cooking": "node console/kitchen.js status 1 cooking",
-        "kitchen:on-the-way": "node console/kitchen.js status 1 on_the_way",
-        "kitchen:delivered": "node console/kitchen.js status 1 delivered",
-        "kitchen:sold-out": "node console/kitchen.js sold-out 4"
+        "dev": "vite"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
