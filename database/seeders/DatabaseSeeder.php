@@ -2,24 +2,15 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\MenuItem;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        foreach (['Kebab' => 8000, 'Dolma' => 7000, 'Shawarma' => 4000, 'Pizza' => 10000, 'Biryani' => 9000] as $name => $price) {
+            MenuItem::create(['name' => $name, 'price' => $price]);
+        }
     }
 }
