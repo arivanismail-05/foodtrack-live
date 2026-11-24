@@ -4,7 +4,14 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "start:normal": "php artisan serve --port=8000",
+        "start:octane": "rr.exe serve",
+        "bench:normal": "node bench/bench.js http://localhost:8000/api/menu 300 10",
+        "bench:octane": "node bench/bench.js http://localhost:8001/api/menu 300 10",
+        "demo:counter": "node bench/demo.js counter",
+        "demo:leak": "node bench/demo.js leak",
+        "demo:fixed": "node bench/demo.js fixed"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
