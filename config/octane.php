@@ -138,6 +138,8 @@ return [
 
     'warm' => [
         ...Octane::defaultServicesToWarm(),
+        // Demo of the "Request Injection" mistake: created once when the worker boots
+        \App\Services\GreetingService::class,
     ],
 
     'flush' => [

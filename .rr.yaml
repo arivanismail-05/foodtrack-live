@@ -14,7 +14,7 @@ server:
     - LARAVEL_OCTANE: '1'
 
 http:
-  address: '127.0.0.1:8001'   # 8000 = php artisan serve, 8080 = Oracle
+  address: '127.0.0.1:8001' 
   middleware: ['static']
   static:
     dir: public
